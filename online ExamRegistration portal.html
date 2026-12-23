@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Online Examination Registration System</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#eef3fa;color:#172033}
+.hidden{display:none!important}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.topbar{height:70px;background:#0b2a66;color:white;display:flex;align-items:center;padding:0 24px;box-shadow:0 2px 8px #0002}
+.logo{font-size:20px;font-weight:700}
+.tagline{font-size:12px;margin-top:4px;opacity:.85}
+.layout{display:flex;min-height:calc(100vh - 70px)}
+.sidebar{width:245px;background:#102b6a;color:white;padding:18px 12px}
+.sidebar h3{padding:0 12px;margin:5px 0 15px;font-size:14px;text-transform:uppercase;opacity:.75}
+.navbtn{width:100%;border:0;background:transparent;color:white;text-align:left;padding:12px 14px;border-radius:8px;margin:2px 0}
+.navbtn:hover,.navbtn.active{background:#ffffff1c}
+.logoutbtn{margin-top:15px;color:#ffd9d9}
+.main{flex:1;padding:26px;overflow:auto}
+.page-title{margin:0 0 7px;font-size:28px}
+.subtitle{color:#667085;margin-bottom:22px}
+.card{background:white;border-radius:12px;padding:20px;margin-bottom:18px;box-shadow:0 2px 10px #1f3a5f12}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.stat{background:white;border-radius:12px;padding:20px;box-shadow:0 2px 10px #1f3a5f12}
+.stat h2{margin:0 0 5px;color:#0b2a66}
+.stat p{margin:0;color:#667085}
+label{display:block;font-weight:600;margin:12px 0 6px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #ccd5e2;border-radius:7px;background:white}
+textarea{min-height:100px;resize:vertical}
+.btn{border:0;border-radius:7px;padding:11px 17px;background:#0b2a66;color:white;font-weight:600}
+.btn:hover{background:#16438f}
+.btn.secondary{background:#e7edf7;color:#0b2a66}
+.btn.success{background:#198754}
+.btn.danger{background:#c0392b}
+.btn.small{padding:7px 10px;font-size:13px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}
+table{width:100%;border-collapse:collapse;background:white}
+th,td{padding:12px;border-bottom:1px solid #e8edf4;text-align:left;vertical-align:top}
+th{background:#f5f7fb;color:#344054}
+.badge{display:inline-block;padding:5px 9px;border-radius:20px;font-size:12px;font-weight:700;background:#e8eef9;color:#0b2a66}
+.badge.green{background:#e5f7ed;color:#167443}
+.badge.red{background:#fde8e8;color:#a12828}
+.badge.orange{background:#fff1dc;color:#9a5b00}
+.alert{padding:12px;border-radius:8px;margin:12px 0}
+.alert.error{background:#fde8e8;color:#9d2020}
+.alert.success{background:#e6f7ed;color:#176b3d}
+.login-screen{min-height:100vh;background:#eef3fa;display:flex;align-items:center;justify-content:center;padding:20px}
+.login-card{width:430px;background:white;border-radius:15px;padding:30px;box-shadow:0 8px 30px #102b6a20}
+.login-card h1{color:#0b2a66;margin:0 0 5px}
+.role-tabs{display:flex;background:#eef2f8;border-radius:8px;padding:4px;margin:20px 0}
+.role-tabs button{flex:1;border:0;background:transparent;padding:10px;border-radius:6px}
+.role-tabs button.active{background:#0b2a66;color:white}
+.demo{font-size:13px;color:#667085;background:#f7f9fc;padding:12px;border-radius:8px;margin-top:15px}
+.checkbox-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.check{border:1px solid #d9e0eb;padding:12px;border-radius:8px}
+.check input{width:auto;margin-right:7px}
+.payment-methods{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.method{border:1px solid #ccd5e2;padding:12px;border-radius:8px;text-align:center}
+.method input{width:auto}
+.qr{width:180px;height:180px;border:8px solid white;box-shadow:0 1px 8px #0003;display:block;margin:12px auto;background:repeating-linear-gradient(45deg,#111 0 5px,#fff 5px 10px)}
+.hallticket{max-width:850px;margin:auto;border:2px solid #172b4d;background:white}
+.hall-head{text-align:center;border-bottom:2px solid #172b4d;padding:20px}
+.hall-head h1{margin:0;color:#0b2a66}
+.hall-body{padding:20px}
+.hall-photo{width:110px;height:130px;border:1px solid #bbb;display:flex;align-items:center;justify-content:center;color:#999}
+.kv{display:grid;grid-template-columns:180px 1fr;gap:10px;margin:7px 0}
+.empty{padding:30px;text-align:center;color:#667085}
+@media(max-width:800px){
+.sidebar{width:190px}.payment-methods{grid-template-columns:1fr 1fr}
+}
+@media(max-width:600px){
+.layout{display:block}.sidebar{width:100%}.main{padding:15px}.login-card{width:100%}
+}
+</style>
+</head>
+<body>
+
+<div id="loginView" class="login-screen">
+  <div class="login-card">
+    <h1>🎓 Online Examination</h1>
+    <div class="tagline">Learn Today... Lead Tomorrow...</div>
+
+    <div class="role-tabs">
+      <button id="studentRoleBtn" type="button" class="active" onclick="selectRole('student')">Student</button>
+      <button id="adminRoleBtn" type="button" onclick="selectRole('admin')">Admin</button>
+    </div>
+
+    <div id="loginMessage"></div>
+
+    <form id="loginForm" autocomplete="on" onsubmit="event.preventDefault(); login();">
+      <label for="loginId">Login ID</label>
+      <input id="loginId" name="username" placeholder="Enter login ID" autocomplete="username" required>
+
+      <label for="loginPassword">Password</label>
+      <input id="loginPassword" name="password" type="password" placeholder="Enter password" autocomplete="current-password" required>
+
+      <button id="loginSubmit" class="btn" type="submit" style="width:100%;margin-top:18px">Login</button>
+    </form>
+
+    <div class="demo">
+      <b>Demo Student:</b> STU001 / student123<br>
+      <b>Demo Admin:</b> ADM001 / admin123<br><span>Frontend demo: Student and Admin share data in this browser.</span>
+    </div>
+  </div>
+</div>
+
+<div id="appView" class="hidden">
+  <header class="topbar">
+    <div>
+      <div class="logo">🎓 Online Examination Registration System</div>
+      <div class="tagline">Learn Today... Lead Tomorrow...</div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <h3 id="sideTitle">Student</h3>
+      <div id="sidebar"></div>
+    </aside>
+    <main class="main">
+      <div id="content"></div>
+    </main>
+  </div>
+</div>
+
+<script>
+let currentUser = null;
+let loginRole = "student";
+
+function esc(value){
+  return String(value ?? "")
+    .replaceAll("&","&amp;")
+    .replaceAll("<","&lt;")
+    .replaceAll(">","&gt;")
+    .replaceAll('"',"&quot;")
+    .replaceAll("'","&#039;");
+}
+
+const DB_KEY = "examRegistrationFrontendDB_v1";
+// Safe storage fallback: the app still runs if browser storage is blocked.
+const memoryStore = Object.create(null);
+function storageGet(key){
+  try { return window.localStorage.getItem(key); }
+  catch(e) { return Object.prototype.hasOwnProperty.call(memoryStore,key) ? memoryStore[key] : null; }
+}
+function storageSet(key,value){
+  try { window.localStorage.setItem(key,value); }
+  catch(e) { memoryStore[key]=String(value); }
+}
+function storageRemove(key){
+  try { window.localStorage.removeItem(key); }
+  catch(e) { delete memoryStore[key]; }
+}
+
+function today(){ return new Date().toISOString().slice(0,10); }
+function makeInitialDB(){
+  return {
+    users:[
+      {id:"ADM001",password:"admin123",role:"admin",name:"System Administrator",email:"admin@college.edu",branch:"",year:""},
+      {id:"STU001",password:"student123",role:"student",name:"Shiva Kumar",email:"student@college.edu",branch:"CSE",year:"III Year"}
+    ],
+    exams:[
+      {id:1,name:"I Mid Examination",date:"2026-08-15",time:"10:00 AM - 12:00 PM",center:"CS-202",status:"Open"},
+      {id:2,name:"II Mid Examination",date:"2026-10-20",time:"10:00 AM - 12:00 PM",center:"CS-202",status:"Coming Soon"},
+      {id:3,name:"Semester End Examination",date:"2026-12-01",time:"10:00 AM - 1:00 PM",center:"Main Block",status:"Coming Soon"},
+      {id:4,name:"Supplementary Examination",date:"2027-01-15",time:"10:00 AM - 1:00 PM",center:"Main Block",status:"Coming Soon"}
+    ],
+    registrations:[],
+    results:[{id:1,student_id:"STU001",exam:"Semester-I End Exams",semester:"Semester-I",result:"Pass",cgpa:8.6}],
+    notifications:[
+      {id:1,title:"Registration Open",message:"Examination registration is open for eligible students.",date:today()},
+      {id:2,title:"Schedule Released",message:"The latest examination schedule has been published.",date:today()}
+    ],
+    payments:[],
+    settings:{college_name:"Online Examination Registration System",registration_fee:500,college_fee:5000},
+    counters:{exam:5,registration:1,result:2,notification:3,payment:1}
+  };
+}
+function loadDB(){
+  try{
+    const saved=storageGet(DB_KEY);
+    if(saved){
+      const parsed=JSON.parse(saved);
+      if(parsed && Array.isArray(parsed.users) && Array.isArray(parsed.exams)){
+        // Preserve saved work, but ensure both demo accounts and required data exist.
+        const defaults=makeInitialDB();
+        // Always repair the built-in demo credentials, even if older saved data
+        // contains a demo account with a stale password.
+        for(const account of defaults.users){
+          const existing=parsed.users.find(u=>String(u.id).trim().toUpperCase()===account.id && u.role===account.role);
+          if(existing){
+            existing.password=account.password;
+            existing.role=account.role;
+            if(!existing.name) existing.name=account.name;
+            if(!existing.email) existing.email=account.email;
+            if(account.role==="student"){
+              if(!existing.branch) existing.branch=account.branch;
+              if(!existing.year) existing.year=account.year;
+            }
+          }else parsed.users.push(account);
+        }
+        for(const key of ["registrations","results","notifications","payments"]){ if(!Array.isArray(parsed[key])) parsed[key]=defaults[key]; }
+        if(!parsed.settings) parsed.settings=defaults.settings;
+        if(!parsed.counters) parsed.counters=defaults.counters;
+        storageSet(DB_KEY,JSON.stringify(parsed));
+        return parsed;
+      }
+    }
+  }catch(e){ console.warn("Saved demo data could not be read; restoring defaults.",e); }
+  const fresh=makeInitialDB();
+  storageSet(DB_KEY,JSON.stringify(fresh));
+  return fresh;
+}
+let dbState=loadDB();
+function saveDB(){ storageSet(DB_KEY,JSON.stringify(dbState)); }
+function clone(value){ return JSON.parse(JSON.stringify(value)); }
+function findStudent(id){ return dbState.users.find(u=>u.id===String(id) && u.role==="student"); }
+function examById(id){ return dbState.exams.find(e=>Number(e.id)===Number(id)); }
+function registrationRows(studentId){
+  return dbState.registrations.filter(r=>!studentId || r.student_id===String(studentId)).slice().reverse().map(r=>{
+    const student=findStudent(r.student_id), exam=examById(r.exam_id);
+    return {...r,student_name:student?.name || r.student_id,exam:exam?.name || "Examination",subjects:Array.isArray(r.subjects)?r.subjects.slice():String(r.subjects||"").split(", ").filter(Boolean)};
+  });
+}
+function paymentRows(){ return dbState.payments.slice().reverse().map(p=>({...p,student_name:findStudent(p.student_id)?.name || p.student_id})); }
+
+// Frontend-only local data adapter. This replaces the old FastAPI calls while
+// keeping the existing page functions and the original light-blue design.
+async function api(path, options = {}){
+  await Promise.resolve();
+  const method=(options.method||"GET").toUpperCase();
+  let body=options.body || {};
+  if(typeof body==="string"){ try{body=JSON.parse(body);}catch(e){body={};} }
+  const p=path.split("?")[0];
+  let out;
+
+  if(p==="/api/login" && method==="POST"){
+    const u=dbState.users.find(x=>x.id===String(body.id||"") && x.password===String(body.password||"") && x.role===body.role);
+    if(!u) throw new Error("Invalid ID, password or selected role.");
+    out={message:"Login successful",user:{id:u.id,name:u.name,email:u.email,branch:u.branch,year:u.year,role:u.role}};
+  }else if(p==="/api/exams" && method==="GET"){
+    out=dbState.exams.slice().sort((a,b)=>a.id-b.id);
+  }else if(p==="/api/notifications" && method==="GET"){
+    out=dbState.notifications.slice().reverse();
+  }else if(p.startsWith("/api/student/dashboard/") && method==="GET"){
+    const id=decodeURIComponent(p.split("/").pop());
+    if(!findStudent(id)) throw new Error("Student not found.");
+    out={exams:dbState.exams.filter(e=>e.status==="Open").length,registrations:dbState.registrations.filter(r=>r.student_id===id).length,results:dbState.results.filter(r=>r.student_id===id).length,notifications:dbState.notifications.length};
+  }else if(p==="/api/student/register" && method==="POST"){
+    if(!findStudent(body.student_id)) throw new Error("Student not found.");
+    const exam=examById(body.exam_id);
+    if(!exam || exam.status!=="Open") throw new Error("This examination is not open.");
+    const subjects=Array.isArray(body.subjects)?body.subjects:[];
+    if(!subjects.length) throw new Error("Select at least one subject.");
+    const duplicate=dbState.registrations.some(r=>r.student_id===body.student_id && Number(r.exam_id)===Number(body.exam_id) && r.exam_type===body.exam_type);
+    if(duplicate) throw new Error("You have already registered for this examination and type.");
+    const reg={id:dbState.counters.registration++,student_id:String(body.student_id),exam_id:Number(body.exam_id),exam_type:body.exam_type,subjects,center:body.center||exam.center,status:"Submitted",date:today()};
+    dbState.registrations.push(reg); saveDB(); out={message:"Examination registration submitted successfully.",id:reg.id};
+  }else if(p.startsWith("/api/student/history/") && method==="GET"){
+    const id=decodeURIComponent(p.split("/").pop());
+    out=registrationRows(id);
+  }else if(p.startsWith("/api/student/results/") && method==="GET"){
+    const id=decodeURIComponent(p.split("/").pop());
+    out={results:dbState.results.filter(r=>r.student_id===id).slice().reverse()};
+  }else if(p.startsWith("/api/student/hallticket/") && method==="GET"){
+    const id=decodeURIComponent(p.split("/").pop());
+    if(!findStudent(id)) throw new Error("Student not found.");
+    const reg=dbState.registrations.filter(r=>r.student_id===id).slice().reverse()[0];
+    const e=reg?examById(reg.exam_id):dbState.exams.find(x=>x.status==="Open");
+    out={exam:e?{...e,center:reg?.center||e.center}: {name:"No examination registered",date:"To be announced",time:"To be announced",center:"To be assigned"}};
+  }else if(p==="/api/student/payment" && method==="POST"){
+    if(!findStudent(body.student_id)) throw new Error("Student not found.");
+    if(!["UPI","Card","Net Banking","Cash"].includes(body.method)) throw new Error("Invalid payment method.");
+    const reference="PAY"+today().replaceAll("-","")+String(dbState.counters.payment).padStart(4,"0");
+    const status=body.method==="Cash"?"Cash Payment Pending":"Paid";
+    const payment={id:dbState.counters.payment++,student_id:String(body.student_id),payment_type:body.payment_type,amount:Number(body.amount)||0,method:body.method,reference,status,date:today()};
+    dbState.payments.push(payment); saveDB(); out={message:"Payment recorded successfully.",reference,status};
+  }else if(p==="/api/admin/dashboard" && method==="GET"){
+    out={students:dbState.users.filter(u=>u.role==="student").length,registrations:dbState.registrations.length,open_exams:dbState.exams.filter(e=>e.status==="Open").length,notifications:dbState.notifications.length};
+  }else if(p==="/api/admin/exams" && method==="POST"){
+    if(!body.name || !body.date || !body.time || !body.center) throw new Error("Enter the examination name, date, time and center.");
+    const e={id:dbState.counters.exam++,name:String(body.name).trim(),date:body.date,time:String(body.time).trim(),center:String(body.center).trim(),status:body.status||"Open"};
+    dbState.exams.push(e); saveDB(); out={message:"Examination added.",exam:e};
+  }else if(/^\/api\/admin\/exams\/\d+\/toggle$/.test(p) && method==="POST"){
+    const id=Number(p.split("/")[4]), e=examById(id);
+    if(!e) throw new Error("Examination not found.");
+    e.status=e.status==="Open"?"Closed":"Open"; saveDB(); out={message:"Examination status updated.",status:e.status};
+  }else if(p==="/api/admin/students" && method==="GET"){
+    out=dbState.users.filter(u=>u.role==="student").map(({id,name,email,branch,year})=>({id,name,email,branch,year}));
+  }else if(p==="/api/admin/registrations" && method==="GET"){
+    out=registrationRows();
+  }else if(p==="/api/admin/results" && method==="GET"){
+    out=dbState.results.slice().reverse();
+  }else if(p==="/api/admin/results" && method==="POST"){
+    if(!findStudent(body.student_id)) throw new Error("Student ID not found. Use STU001 for the demo student.");
+    if(!body.exam || !body.semester || !body.result || !Number.isFinite(Number(body.cgpa)) || Number(body.cgpa)<0 || Number(body.cgpa)>10) throw new Error("Enter valid result details and a CGPA from 0 to 10.");
+    const r={id:dbState.counters.result++,student_id:String(body.student_id),exam:String(body.exam).trim(),semester:String(body.semester).trim(),result:body.result,cgpa:Number(body.cgpa)};
+    dbState.results.push(r); saveDB(); out={message:"Result published.",result:r};
+  }else if(p==="/api/admin/notifications" && method==="POST"){
+    if(!String(body.title||"").trim() || !String(body.message||"").trim()) throw new Error("Enter both a notification title and message.");
+    const n={id:dbState.counters.notification++,title:String(body.title).trim(),message:String(body.message).trim(),date:today()};
+    dbState.notifications.push(n); saveDB(); out={message:"Notification published.",notification:n};
+  }else if(p==="/api/admin/payments" && method==="GET"){
+    out=paymentRows();
+  }else if(p==="/api/admin/settings" && method==="GET"){
+    out=clone(dbState.settings);
+  }else if(p==="/api/admin/settings" && method==="PUT"){
+    const regFee=Number(body.registration_fee), collegeFee=Number(body.college_fee);
+    if(!String(body.college_name||"").trim() || !Number.isFinite(regFee) || regFee<0 || !Number.isFinite(collegeFee) || collegeFee<0) throw new Error("Enter valid college name and fee amounts.");
+    dbState.settings={college_name:String(body.college_name).trim(),registration_fee:regFee,college_fee:collegeFee}; saveDB(); out={message:"Settings saved."};
+  }else{
+    throw new Error("This action is not supported by the frontend demo.");
+  }
+  return clone(out);
+}
+function message(text,type="error"){
+  return `<div class="alert ${type}">${esc(text)}</div>`;
+}
+
+function selectRole(role){
+  loginRole = role;
+  document.getElementById("studentRoleBtn").classList.toggle("active",role==="student");
+  document.getElementById("adminRoleBtn").classList.toggle("active",role==="admin");
+  document.getElementById("loginId").value = role==="student" ? "STU001" : "ADM001";
+  document.getElementById("loginPassword").value = role==="student" ? "student123" : "admin123";
+  document.getElementById("loginMessage").innerHTML = "";
+}
+
+async function login(){
+  const idInput=document.getElementById("loginId");
+  const passwordInput=document.getElementById("loginPassword");
+  const messageBox=document.getElementById("loginMessage");
+  const id=(idInput?.value||"").trim().toUpperCase();
+  const password=passwordInput?.value||"";
+
+  if(!id || !password){
+    messageBox.innerHTML=message("Enter Login ID and Password.");
+    return;
+  }
+
+  // Authenticate locally: no backend/server request is required.
+  const user=dbState.users.find(u=>String(u.id).trim().toUpperCase()===id && String(u.password)===password && u.role===loginRole);
+  if(!user){
+    messageBox.innerHTML=message("Login failed. Check the selected role, ID and password. Use the demo credentials shown below.");
+    return;
+  }
+
+  currentUser={id:user.id,name:user.name,email:user.email,branch:user.branch,year:user.year,role:user.role};
+  storageSet("examUser",JSON.stringify(currentUser));
+  try{
+    showApp();
+  }catch(error){
+    // Keep the user informed if a dashboard screen fails after authentication.
+    document.getElementById("appView").classList.add("hidden");
+    document.getElementById("loginView").classList.remove("hidden");
+    messageBox.innerHTML=message("Login was accepted, but the dashboard could not load: "+(error?.message||"Unknown error"));
+    console.error("Dashboard load failed:",error);
+  }
+}
+
+function showApp(){
+  document.getElementById("loginView").classList.add("hidden");
+  document.getElementById("appView").classList.remove("hidden");
+
+  if(currentUser.role === "admin"){
+    buildAdminSidebar();
+    adminDashboard();
+  }else{
+    buildStudentSidebar();
+    dashboard();
+  }
+}
+
+function buildStudentSidebar(){
+  document.getElementById("sideTitle").textContent = "Student Portal";
+  document.getElementById("sidebar").innerHTML = `
+    <button class="navbtn" onclick="dashboard()">🏠 Dashboard</button>
+    <button class="navbtn" onclick="registration()">📝 Exam Registration</button>
+    <button class="navbtn" onclick="schedule()">📅 Exam Schedule</button>
+    <button class="navbtn" onclick="hallTicket()">🎫 Hall Ticket</button>
+    <button class="navbtn" onclick="results()">📊 Results</button>
+    <button class="navbtn" onclick="history()">📚 Exam History</button>
+    <button class="navbtn" onclick="notifications()">🔔 Notifications</button>
+    <button class="navbtn" onclick="collegeFee()">💰 College Fee Payment</button>
+    <button class="navbtn" onclick="help()">❓ Help / FAQ</button>
+    <button class="navbtn" onclick="profile()">👤 Profile</button>
+    <button class="navbtn logoutbtn" onclick="logout()">🚪 Logout</button>
+  `;
+}
+
+function buildAdminSidebar(){
+  document.getElementById("sideTitle").textContent = "Admin Portal";
+  document.getElementById("sidebar").innerHTML = `
+    <button class="navbtn" onclick="adminDashboard()">🏠 Dashboard</button>
+    <button class="navbtn" onclick="manageExams()">📅 Manage Examinations</button>
+    <button class="navbtn" onclick="students()">👨‍🎓 Students</button>
+    <button class="navbtn" onclick="registrations()">📝 Registrations</button>
+    <button class="navbtn" onclick="resultsAdmin()">📊 Manage Results</button>
+    <button class="navbtn" onclick="notificationsAdmin()">🔔 Notifications</button>
+    <button class="navbtn" onclick="paymentsAdmin()">💳 Payments</button>
+    <button class="navbtn" onclick="settings()">⚙️ System Settings</button>
+    <button class="navbtn logoutbtn" onclick="logout()">🚪 Logout</button>
+  `;
+}
+
+function render(title,subtitle,body){
+  document.getElementById("content").innerHTML = `
+    <h1 class="page-title">${title}</h1>
+    <div class="subtitle">${subtitle}</div>
+    ${body}
+  `;
+}
+
+async function dashboard(){
+  try{
+    const d = await api("/api/student/dashboard/" + encodeURIComponent(currentUser.id));
+    render("Welcome Student","Online Examination Registration System",`
+      <div class="grid">
+        <div class="stat"><h2>${esc(d.exams ?? 0)}</h2><p>Available Examinations</p></div>
+        <div class="stat"><h2>${esc(d.registrations ?? 0)}</h2><p>My Registrations</p></div>
+        <div class="stat"><h2>${esc(d.results ?? 0)}</h2><p>Published Results</p></div>
+        <div class="stat"><h2>${esc(d.notifications ?? 0)}</h2><p>Notifications</p></div>
+      </div>
+      <div class="card">
+        <h2>Welcome Student</h2>
+        <p>Use the sidebar to register for examinations, view schedules, download your hall ticket, check results and make fee payments.</p>
+      </div>
+    `);
+  }catch(error){ render("Dashboard","",message(error.message)); }
+}
+
+async function schedule(){
+  try{
+    const d = await api("/api/exams");
+    render("Exam Schedule","View all examinations published by the administration.",`
+      <div class="card">
+        <table>
+          <thead><tr><th>Examination</th><th>Date</th><th>Time</th><th>Center</th><th>Status</th></tr></thead>
+          <tbody>
+          ${d.map(e=>`
+            <tr>
+              <td>${esc(e.name)}</td>
+              <td>${esc(e.date)}</td>
+              <td>${esc(e.time)}</td>
+              <td>${esc(e.center)}</td>
+              <td><span class="badge ${e.status==="Open"?"green":"orange"}">${esc(e.status)}</span></td>
+            </tr>`).join("")}
+          </tbody>
+        </table>
+      </div>
+    `);
+  }catch(error){ render("Exam Schedule","",message(error.message)); }
+}
+
+async function registration(){
+  try{
+    const exams = await api("/api/exams");
+    const openExams = exams.filter(e=>e.status==="Open");
+    render("Exam Registration","Complete your examination registration.",`
+      <div class="card">
+        <h2>1. Student Details</h2>
+        <div class="grid">
+          <div><b>Student ID</b><p>${esc(currentUser.id)}</p></div>
+          <div><b>Name</b><p>${esc(currentUser.name)}</p></div>
+          <div><b>Branch</b><p>${esc(currentUser.branch || "CSE")}</p></div>
+          <div><b>Year</b><p>${esc(currentUser.year || "III Year")}</p></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>2. Exam Details</h2>
+        <label>Examination</label>
+        <select id="regExam">
+          <option value="">Select examination</option>
+          ${openExams.map(e=>`<option value="${esc(e.id)}">${esc(e.name)} — ${esc(e.date)}</option>`).join("")}
+        </select>
+
+        <label>Exam Type</label>
+        <select id="regType">
+          <option value="Regular">Regular</option>
+          <option value="Supplementary">Supplementary</option>
+        </select>
+      </div>
+
+      <div class="card">
+        <h2>3. Select Subjects</h2>
+        <div class="checkbox-grid">
+          ${["Database Management Systems","Operating Systems","Computer Networks","Software Engineering","Java Programming","Computer Organization"].map((s,i)=>`
+            <label class="check"><input type="checkbox" name="subject" value="${esc(s)}"> ${esc(s)}</label>
+          `).join("")}
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>4. Examination Center</h2>
+        <select id="regCenter">
+          <option>Main Block</option>
+          <option>Computer Science Block</option>
+          <option>Examination Hall - Block A</option>
+        </select>
+      </div>
+
+      <div class="card">
+        <h2>5. Declaration</h2>
+        <label class="check"><input type="checkbox" id="declaration"> I confirm that the information entered above is correct.</label>
+      </div>
+
+      <div class="card">
+        <h2>6. Payment</h2>
+        <p>Examination Registration Fee: <b>₹${Number(dbState.settings.registration_fee || 0).toFixed(2)}</b></p>
+        <div id="registrationPaymentArea">
+          <button class="btn" onclick="showRegistrationPayment()">Proceed to Payment</button>
+        </div>
+      </div>
+
+      <div id="registrationMsg"></div>
+    `);
+  }catch(error){ render("Exam Registration","",message(error.message)); }
+}
+
+function showRegistrationPayment(){
+  if(!document.getElementById("regExam").value){
+    document.getElementById("registrationMsg").innerHTML = message("Select an examination first.");
+    return;
+  }
+  if(document.querySelectorAll('input[name="subject"]:checked').length===0){
+    document.getElementById("registrationMsg").innerHTML = message("Select at least one subject.");
+    return;
+  }
+  if(!document.getElementById("declaration").checked){
+    document.getElementById("registrationMsg").innerHTML = message("Accept the declaration before payment.");
+    return;
+  }
+
+  document.getElementById("registrationPaymentArea").innerHTML = `
+    <div class="card" style="border:1px solid #d7dfeb">
+      <h3>Secure Payment</h3>
+      <p>Select a payment method for the ₹${Number(dbState.settings.registration_fee || 0).toFixed(2)} registration fee.</p>
+      <div class="payment-methods">
+        <label class="method"><input type="radio" name="regPay" value="UPI" checked onchange="paymentUI('registration')"> UPI</label>
+        <label class="method"><input type="radio" name="regPay" value="Card" onchange="paymentUI('registration')"> Card</label>
+        <label class="method"><input type="radio" name="regPay" value="Net Banking" onchange="paymentUI('registration')"> Net Banking</label>
+        <label class="method"><input type="radio" name="regPay" value="Cash" onchange="paymentUI('registration')"> Cash</label>
+      </div>
+      <div id="regPaymentDetails"></div>
+      <button class="btn success" onclick="submitRegistration()">Pay & Submit Application</button>
+    </div>
+  `;
+  paymentUI("registration");
+}
+
+function paymentUI(type){
+  const selected = document.querySelector(`input[name="${type==="registration"?"regPay":"collegePay"}"]:checked`);
+  if(!selected) return;
+  const method = selected.value;
+  const target = document.getElementById(type==="registration"?"regPaymentDetails":"collegePaymentDetails");
+
+  if(method==="UPI"){
+    target.innerHTML = `
+      <div style="text-align:center;margin-top:15px">
+        <b>Scan UPI QR</b>
+        <div class="qr"></div>
+        <p>Or enter UPI ID</p>
+        <input id="${type}Upi" placeholder="example@upi">
+      </div>`;
+  }else if(method==="Card"){
+    target.innerHTML = `
+      <div class="grid">
+        <div><label>Card Number</label><input placeholder="XXXX XXXX XXXX XXXX"></div>
+        <div><label>Card Holder</label><input placeholder="Name on card"></div>
+        <div><label>Expiry</label><input placeholder="MM/YY"></div>
+        <div><label>CVV</label><input type="password" placeholder="CVV"></div>
+      </div>`;
+  }else if(method==="Net Banking"){
+    target.innerHTML = `
+      <label>Select Bank</label>
+      <select><option>State Bank of India</option><option>HDFC Bank</option><option>ICICI Bank</option><option>Union Bank of India</option></select>`;
+  }else{
+    target.innerHTML = `<div class="alert orange" style="margin-top:15px;background:#fff1dc;color:#8a5700">Cash payment will remain pending until verified by the administration.</div>`;
+  }
+}
+
+async function submitRegistration(){
+  const subjects = [...document.querySelectorAll('input[name="subject"]:checked')].map(x=>x.value);
+  const exam = document.getElementById("regExam").value;
+  const examType = document.getElementById("regType").value;
+  const center = document.getElementById("regCenter").value;
+  const method = document.querySelector('input[name="regPay"]:checked')?.value;
+
+  try{
+    const registrationData = {
+      student_id:currentUser.id,
+      exam_id:Number(exam),
+      exam_type:examType,
+      subjects,
+      center
+    };
+
+    const reg = await api("/api/student/register",{method:"POST",body:registrationData});
+
+    const payment = await api("/api/student/payment",{
+      method:"POST",
+      body:{
+        student_id:currentUser.id,
+        payment_type:"Exam Registration",
+        amount:Number(dbState.settings.registration_fee || 0),
+        method
+      }
+    });
+
+    document.getElementById("registrationMsg").innerHTML = message(
+      "Application submitted successfully. Payment reference: " + (payment.reference || "Generated"),
+      "success"
+    );
+  }catch(error){
+    document.getElementById("registrationMsg").innerHTML = message(error.message);
+  }
+}
+
+async function hallTicket(){
+  try{
+    const d = await api("/api/student/hallticket/"+encodeURIComponent(currentUser.id));
+    const exam = d.exam || d;
+    render("Hall Ticket","Your examination admit card.",`
+      <div class="card">
+        <div class="hallticket">
+          <div class="hall-head">
+            <h1>COLLEGE EXAMINATION CELL</h1>
+            <p>ONLINE EXAMINATION REGISTRATION SYSTEM</p>
+            <h2>HALL TICKET / ADMIT CARD</h2>
+          </div>
+          <div class="hall-body">
+            <div style="display:flex;gap:25px;align-items:flex-start">
+              <div style="flex:1">
+                <div class="kv"><b>Student ID</b><span>${esc(currentUser.id)}</span></div>
+                <div class="kv"><b>Student Name</b><span>${esc(currentUser.name)}</span></div>
+                <div class="kv"><b>Branch</b><span>${esc(currentUser.branch || "CSE")}</span></div>
+                <div class="kv"><b>Year</b><span>${esc(currentUser.year || "III Year")}</span></div>
+                <div class="kv"><b>Examination</b><span>${esc(exam.name || exam.exam || "Semester Examination")}</span></div>
+                <div class="kv"><b>Date</b><span>${esc(exam.date || "To be announced")}</span></div>
+                <div class="kv"><b>Time</b><span>${esc(exam.time || "To be announced")}</span></div>
+                <div class="kv"><b>Center</b><span>${esc(exam.center || "Main Block")}</span></div>
+              </div>
+              <div class="hall-photo">Photo</div>
+            </div>
+            <hr>
+            <p><b>Instructions:</b></p>
+            <ol>
+              <li>Carry this hall ticket and valid college ID card.</li>
+              <li>Report at the examination center before the reporting time.</li>
+              <li>Electronic devices are not permitted unless specifically allowed.</li>
+            </ol>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn" onclick="printHallTicket()">🖨️ Print Hall Ticket</button>
+        </div>
+      </div>
+    `);
+  }catch(error){ render("Hall Ticket","",message(error.message)); }
+}
+
+function printHallTicket(){
+  const ticket = document.querySelector(".hallticket");
+  if(!ticket) return;
+  const w = window.open("","_blank");
+  w.document.write(`
+    <html><head><title>Hall Ticket</title>
+    <style>
+    body{font-family:Arial;padding:30px}.hallticket{border:2px solid #172b4d}.hall-head{text-align:center;border-bottom:2px solid #172b4d;padding:20px}.hall-head h1{color:#0b2a66}.hall-body{padding:20px}.kv{display:grid;grid-template-columns:180px 1fr;gap:10px;margin:8px 0}.hall-photo{width:110px;height:130px;border:1px solid #999;display:flex;align-items:center;justify-content:center}
+    </style></head><body>${ticket.outerHTML}</body></html>
+  `);
+  w.document.close();
+  w.focus();
+  setTimeout(()=>w.print(),300);
+}
+
+async function results(){
+  try{
+    const d = await api("/api/student/results/"+encodeURIComponent(currentUser.id));
+    render("Results","Academic results published by the administration.",`
+      <div class="card">
+        ${d.results && d.results.length ? `
+        <table><thead><tr><th>Examination</th><th>Semester</th><th>Result</th><th>CGPA</th></tr></thead>
+        <tbody>${d.results.map(r=>`
+          <tr><td>${esc(r.exam)}</td><td>${esc(r.semester)}</td><td>${esc(r.result)}</td><td>${esc(r.cgpa)}</td></tr>
+        `).join("")}</tbody></table>` : `<div class="empty">No results published yet.</div>`}
+      </div>
+    `);
+  }catch(error){ render("Results","",message(error.message)); }
+}
+
+async function history(){
+  try{
+    const d = await api("/api/student/history/"+encodeURIComponent(currentUser.id));
+    render("Exam History","Your examination registration history.",`
+      <div class="card">
+        ${d.length ? `
+        <table><thead><tr><th>Examination</th><th>Type</th><th>Subjects</th><th>Status</th></tr></thead>
+        <tbody>${d.map(r=>`
+          <tr><td>${esc(r.exam)}</td><td>${esc(r.exam_type)}</td><td>${esc((r.subjects||[]).join(", "))}</td><td>${esc(r.status)}</td></tr>
+        `).join("")}</tbody></table>` : `<div class="empty">No registration history.</div>`}
+      </div>
+    `);
+  }catch(error){ render("Exam History","",message(error.message)); }
+}
+
+async function notifications(){
+  try{
+    const d = await api("/api/notifications");
+    render("Notifications","Latest notices from the examination administration.",`
+      <div class="card">
+        ${d.length ? d.map(n=>`
+          <div style="border-bottom:1px solid #e8edf4;padding:15px 0">
+            <h3>${esc(n.title)}</h3>
+            <p>${esc(n.message)}</p>
+            <small>${esc(n.date)}</small>
+          </div>`).join("") : `<div class="empty">No notifications.</div>`}
+      </div>
+    `);
+  }catch(error){ render("Notifications","",message(error.message)); }
+}
+
+function help(){
+  render("Help / Frequently Asked Questions","Common questions about the examination system.",`
+    <div class="card">
+      <h3>How can I register for an examination?</h3>
+      <p>Open Exam Registration, select the examination and subjects, accept the declaration and complete payment.</p>
+      <h3>Where can I check my exam dates?</h3>
+      <p>Open Exam Schedule from the sidebar.</p>
+      <h3>Where can I download my hall ticket?</h3>
+      <p>Open Hall Ticket and use Print Hall Ticket.</p>
+      <h3>Where can I view my results?</h3>
+      <p>Open Results from the sidebar.</p>
+      <h3>Who should I contact for technical problems?</h3>
+      <p>Contact the examination cell or college administration.</p>
+    </div>
+  `);
+}
+
+function profile(){
+  const fields = Object.entries(currentUser).filter(([k])=>k!=="role");
+  render("Student Profile","Your account information.",`
+    <div class="card">
+      ${fields.map(([k,v])=>`<div class="kv"><b>${esc(k)}</b><span>${esc(v)}</span></div>`).join("")}
+    </div>
+  `);
+}
+
+async function collegeFee(){
+  try{
+    const settingsData = await api("/api/admin/settings");
+    const amount = Number(settingsData.college_fee || 5000);
+
+    render("College Fee Payment","Pay your college fee through the available payment methods.",`
+      <div class="card">
+        <h2>College Fee</h2>
+        <p>Amount Due: <b>₹${amount.toFixed(2)}</b></p>
+        <div class="payment-methods">
+          <label class="method"><input type="radio" name="collegePay" value="UPI" checked onchange="paymentUI('college')"> UPI</label>
+          <label class="method"><input type="radio" name="collegePay" value="Card" onchange="paymentUI('college')"> Card</label>
+          <label class="method"><input type="radio" name="collegePay" value="Net Banking" onchange="paymentUI('college')"> Net Banking</label>
+          <label class="method"><input type="radio" name="collegePay" value="Cash" onchange="paymentUI('college')"> Cash</label>
+        </div>
+        <div id="collegePaymentDetails"></div>
+        <div class="actions">
+          <button class="btn success" onclick="payCollegeFee(${amount})">Pay College Fee</button>
+        </div>
+        <div id="collegeMsg"></div>
+      </div>
+    `);
+    paymentUI("college");
+  }catch(error){ render("College Fee Payment","",message(error.message)); }
+}
+
+async function payCollegeFee(amount){
+  const method = document.querySelector('input[name="collegePay"]:checked')?.value;
+  try{
+    const p = await api("/api/student/payment",{
+      method:"POST",
+      body:{student_id:currentUser.id,payment_type:"College Fee",amount,method}
+    });
+    document.getElementById("collegeMsg").innerHTML = message(
+      "Payment recorded. Reference: " + (p.reference || "Generated"),
+      "success"
+    );
+  }catch(error){
+    document.getElementById("collegeMsg").innerHTML = message(error.message);
+  }
+}
+
+async function adminDashboard(){
+  try{
+    const d = await api("/api/admin/dashboard");
+    render("Welcome Admin","Administration control panel.",`
+      <div class="grid">
+        <div class="stat"><h2>${esc(d.students ?? 0)}</h2><p>Total Students</p></div>
+        <div class="stat"><h2>${esc(d.registrations ?? 0)}</h2><p>Registrations</p></div>
+        <div class="stat"><h2>${esc(d.open_exams ?? 0)}</h2><p>Open Examinations</p></div>
+        <div class="stat"><h2>${esc(d.notifications ?? 0)}</h2><p>Notifications</p></div>
+      </div>
+      <div class="card"><h2>Shared System Data</h2><p>Changes made here are saved in this browser and immediately appear in the Student Portal when you switch modules on this device/browser.</p></div>
+    `);
+  }catch(error){ render("Admin Dashboard","",message(error.message)); }
+}
+
+async function manageExams(){
+  try{
+    const d = await api("/api/exams");
+    render("Manage Examinations","Add, update or close examinations.",`
+      <div class="card">
+        <h2>Add Examination</h2>
+        <div class="grid">
+          <div><label>Exam Name</label><input id="newExamName"></div>
+          <div><label>Date</label><input id="newExamDate" type="date"></div>
+          <div><label>Time</label><input id="newExamTime" placeholder="10:00 AM - 1:00 PM"></div>
+          <div><label>Center</label><input id="newExamCenter" placeholder="Main Block"></div>
+        </div>
+        <button class="btn" style="margin-top:15px" onclick="addExam()">Add Examination</button>
+      </div>
+      <div class="card">
+        <table><thead><tr><th>Name</th><th>Date</th><th>Time</th><th>Center</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody>${d.map(e=>`
+          <tr>
+            <td>${esc(e.name)}</td><td>${esc(e.date)}</td><td>${esc(e.time)}</td><td>${esc(e.center)}</td>
+            <td>${esc(e.status)}</td>
+            <td><button class="btn small ${e.status==="Open"?"danger":"success"}" onclick="toggleExam(${e.id})">${e.status==="Open"?"Close":"Open"}</button></td>
+          </tr>`).join("")}</tbody></table>
+      </div>
+    `);
+  }catch(error){ render("Manage Examinations","",message(error.message)); }
+}
+
+async function addExam(){
+  try{
+    await api("/api/admin/exams",{
+      method:"POST",
+      body:{
+        name:document.getElementById("newExamName").value,
+        date:document.getElementById("newExamDate").value,
+        time:document.getElementById("newExamTime").value,
+        center:document.getElementById("newExamCenter").value,
+        status:"Open"
+      }
+    });
+    await manageExams();
+  }catch(error){ alert(error.message); }
+}
+
+async function toggleExam(id){
+  try{
+    await api("/api/admin/exams/"+id+"/toggle",{method:"POST"});
+    await manageExams();
+  }catch(error){ alert(error.message); }
+}
+
+async function students(){
+  try{
+    const d = await api("/api/admin/students");
+    render("Students","Student records connected to the system.",`
+      <div class="card"><table>
+        <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Branch</th><th>Year</th></tr></thead>
+        <tbody>${d.map(s=>`
+          <tr><td>${esc(s.id)}</td><td>${esc(s.name)}</td><td>${esc(s.email)}</td><td>${esc(s.branch)}</td><td>${esc(s.year)}</td></tr>
+        `).join("")}</tbody>
+      </table></div>
+    `);
+  }catch(error){ render("Students","",message(error.message)); }
+}
+
+async function registrations(){
+  try{
+    const d = await api("/api/admin/registrations");
+    render("Registrations","Registrations submitted by students.",`
+      <div class="card"><table>
+        <thead><tr><th>Student</th><th>Exam</th><th>Type</th><th>Subjects</th><th>Status</th></tr></thead>
+        <tbody>${d.map(r=>`
+          <tr><td>${esc(r.student_name)} (${esc(r.student_id)})</td><td>${esc(r.exam)}</td><td>${esc(r.exam_type)}</td><td>${esc((r.subjects||[]).join(", "))}</td><td>${esc(r.status)}</td></tr>
+        `).join("")}</tbody>
+      </table></div>
+    `);
+  }catch(error){ render("Registrations","",message(error.message)); }
+}
+
+async function resultsAdmin(){
+  try{
+    const d = await api("/api/admin/results");
+    render("Manage Results","Publish academic results for students.",`
+      <div class="card">
+        <h2>Publish Result</h2>
+        <div class="grid">
+          <div><label>Student ID</label><input id="resultStudent" placeholder="STU001"></div>
+          <div><label>Examination</label><input id="resultExam"></div>
+          <div><label>Semester</label><input id="resultSem" placeholder="Semester-I"></div>
+          <div><label>Result</label><select id="resultStatus"><option>Pass</option><option>Fail</option></select></div>
+          <div><label>CGPA</label><input id="resultCgpa" type="number" step="0.1" min="0" max="10"></div>
+        </div>
+        <button class="btn" style="margin-top:15px" onclick="publishResult()">Publish Result</button>
+      </div>
+      <div class="card"><table>
+        <thead><tr><th>Student</th><th>Exam</th><th>Semester</th><th>Result</th><th>CGPA</th></tr></thead>
+        <tbody>${d.map(r=>`
+          <tr><td>${esc(r.student_id)}</td><td>${esc(r.exam)}</td><td>${esc(r.semester)}</td><td>${esc(r.result)}</td><td>${esc(r.cgpa)}</td></tr>
+        `).join("")}</tbody>
+      </table></div>
+    `);
+  }catch(error){ render("Manage Results","",message(error.message)); }
+}
+
+async function publishResult(){
+  try{
+    await api("/api/admin/results",{
+      method:"POST",
+      body:{
+        student_id:document.getElementById("resultStudent").value,
+        exam:document.getElementById("resultExam").value,
+        semester:document.getElementById("resultSem").value,
+        result:document.getElementById("resultStatus").value,
+        cgpa:Number(document.getElementById("resultCgpa").value)
+      }
+    });
+    await resultsAdmin();
+  }catch(error){ alert(error.message); }
+}
+
+async function notificationsAdmin(){
+  try{
+    const d = await api("/api/notifications");
+    render("Manage Notifications","Publish notices that students receive.",`
+      <div class="card">
+        <h2>Publish Notification</h2>
+        <label>Title</label><input id="nTitle">
+        <label>Message</label><textarea id="nMessage"></textarea>
+        <button class="btn" style="margin-top:15px" onclick="addNotification()">Publish Notification</button>
+      </div>
+      <div class="card">
+        ${d.map(n=>`<div style="padding:12px 0;border-bottom:1px solid #e8edf4"><h3>${esc(n.title)}</h3><p>${esc(n.message)}</p><small>${esc(n.date)}</small></div>`).join("")}
+      </div>
+    `);
+  }catch(error){ render("Manage Notifications","",message(error.message)); }
+}
+
+async function addNotification(){
+  try{
+    await api("/api/admin/notifications",{
+      method:"POST",
+      body:{
+        title:document.getElementById("nTitle").value,
+        message:document.getElementById("nMessage").value
+      }
+    });
+    await notificationsAdmin();
+  }catch(error){ alert(error.message); }
+}
+
+async function paymentsAdmin(){
+  try{
+    const d = await api("/api/admin/payments");
+    render("Payment Records","All payment records stored by the system.",`
+      <div class="card">
+        <table><thead><tr><th>Student</th><th>Type</th><th>Amount</th><th>Method</th><th>Reference</th><th>Status</th><th>Date</th></tr></thead>
+        <tbody>${d.map(p=>`
+          <tr><td>${esc(p.student_id)}</td><td>${esc(p.payment_type)}</td><td>₹${esc(p.amount)}</td><td>${esc(p.method)}</td><td>${esc(p.reference)}</td><td>${esc(p.status)}</td><td>${esc(p.date)}</td></tr>
+        `).join("")}</tbody></table>
+      </div>
+    `);
+  }catch(error){ render("Payment Records","",message(error.message)); }
+}
+
+async function settings(){
+  try{
+    const d = await api("/api/admin/settings");
+    render("System Settings","Basic settings shared by the system.",`
+      <div class="card">
+        <label>College Name</label>
+        <input id="set_college_name" value="${esc(d.college_name || "")}">
+        <label>Registration Fee</label>
+        <input id="set_registration_fee" type="number" value="${Number(d.registration_fee || 500)}">
+        <label>College Fee</label>
+        <input id="set_college_fee" type="number" value="${Number(d.college_fee || 5000)}">
+        <button class="btn" style="margin-top:15px" onclick="saveSettings()">Save Settings</button>
+        <div id="setMsg"></div>
+      </div>
+    `);
+  }catch(error){ render("System Settings","",message(error.message)); }
+}
+
+async function saveSettings(){
+  try{
+    await api("/api/admin/settings",{
+      method:"PUT",
+      body:{
+        college_name:document.getElementById("set_college_name").value,
+        registration_fee:Number(document.getElementById("set_registration_fee").value),
+        college_fee:Number(document.getElementById("set_college_fee").value)
+      }
+    });
+    document.getElementById("setMsg").innerHTML = message("Settings updated successfully.","success");
+  }catch(error){
+    document.getElementById("setMsg").innerHTML = message(error.message);
+  }
+}
+
+function logout(){
+  storageRemove("examUser");
+  currentUser = null;
+  document.getElementById("appView").classList.add("hidden");
+  document.getElementById("loginView").classList.remove("hidden");
+  selectRole("student");
+}
+
+window.addEventListener("DOMContentLoaded",()=>{
+  const form=document.getElementById("loginForm");
+  if(form) form.addEventListener("submit",event=>{ event.preventDefault(); login(); });
+  const saved = storageGet("examUser");
+  if(saved){
+    try{
+      currentUser = JSON.parse(saved);
+      showApp();
+    }catch(e){
+      storageRemove("examUser");
+    }
+  }else{
+    selectRole("student");
+  }
+});
+</script>
+</body>
+</html>
